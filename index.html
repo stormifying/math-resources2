@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rolling Ball Game</title>
+<style>
+body { margin: 0; overflow: hidden; background: black; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let ball = {
+    x: canvas.width / 2,
+    y: canvas.height - 100,
+    radius: 15,
+    speed: 6
+};
+
+let obstacles = [];
+let score = 0;
+
+function createObstacle() {
+    obstacles.push({
+        x: Math.random() * canvas.width,
+        y: -20,
+        width: 40,
+        height: 20
+    });
+}
+
+function drawBall() {
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "lime";
+    ctx.fill();
+}
+
+function drawObstacles() {
+    ctx.fillStyle = "red";
+    obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.width, o.height);
+    });
+}
+
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.03) createObstacle();
+
+    obstacles.forEach(o => {
+        o.y += ball.speed;
+
+        if (
+            ball.x > o.x &&
+            ball.x < o.x + o.width &&
+            ball.y - ball.radius < o.y + o.height
+        ) {
+            alert("Game Over! Score: " + score);
+            document.location.reload();
+        }
+    });
+
+    score++;
+    ctx.fillStyle = "white";
+    ctx.fillText("Score: " + score, 20, 30);
+
+    drawBall();
+    drawObstacles();
+    requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") ball.x -= 20;
+    if (e.key === "ArrowRight") ball.x += 20;
+});
+
+update();
+</script>
+</body>
+</html>
